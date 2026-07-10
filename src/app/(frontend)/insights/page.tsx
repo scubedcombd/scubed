@@ -163,10 +163,25 @@ export default async function InsightsPage() {
                   control or your jurisdiction. Built for the industries we know best: finance,
                   healthcare, and the public sector.
                 </p>
-                <div style={{ marginTop: 32 }}>
-                  <Link href="/hive" className="scu-pill">
+                <div style={{ marginTop: 32, display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+                  <Link
+                    href="/hive"
+                    className="scu-pill"
+                    style={{ background: 'var(--teal)', color: 'var(--charcoal)' }}
+                  >
                     Explore Hive <span className={styles.arrow}>&rarr;</span>
                   </Link>
+                  <a
+                    href="mailto:contact@scubed.co?subject=Hive%20waitlist"
+                    className="scu-pill"
+                    style={{
+                      background: 'transparent',
+                      color: 'currentColor',
+                      border: '1px solid currentColor',
+                    }}
+                  >
+                    Join the waitlist
+                  </a>
                 </div>
               </div>
 

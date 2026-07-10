@@ -100,36 +100,49 @@ export function Capabilities() {
 
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-          gap: 20,
+          background: 'var(--sand)',
+          borderRadius: 24,
+          padding: 'clamp(28px, 3.5vw, 40px)',
           marginTop: 20,
         }}
       >
-        {CAPS.map((cap) => (
-          <Reveal key={cap.title}>
-            <div
-              style={{ height: '100%', background: 'var(--sand)', borderRadius: 22, padding: 26 }}
-            >
-              <div style={{ width: 14, height: 14, borderRadius: '50%', background: cap.dot }} />
-              <h4
-                style={{ fontWeight: 700, fontSize: 18, marginTop: 14, letterSpacing: '-0.01em' }}
-              >
-                {cap.title}
-              </h4>
-              <p
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+            gap: 20,
+          }}
+        >
+          {CAPS.map((cap) => (
+            <Reveal key={cap.title}>
+              <div
                 style={{
-                  fontSize: '14.5px',
-                  lineHeight: 1.55,
-                  color: 'var(--ink-soft)',
-                  marginTop: 6,
+                  height: '100%',
+                  background: 'var(--surface-raised)',
+                  borderRadius: 22,
+                  padding: 26,
                 }}
               >
-                {cap.body}
-              </p>
-            </div>
-          </Reveal>
-        ))}
+                <div style={{ width: 14, height: 14, borderRadius: '50%', background: cap.dot }} />
+                <h4
+                  style={{ fontWeight: 700, fontSize: 18, marginTop: 14, letterSpacing: '-0.01em' }}
+                >
+                  {cap.title}
+                </h4>
+                <p
+                  style={{
+                    fontSize: '14.5px',
+                    lineHeight: 1.55,
+                    color: 'var(--ink-soft)',
+                    marginTop: 6,
+                  }}
+                >
+                  {cap.body}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   )

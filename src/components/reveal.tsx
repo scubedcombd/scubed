@@ -9,6 +9,7 @@ interface RevealProps {
   /** Transition delay in ms, for staggering sibling reveals. */
   delay?: number
   className?: string
+  style?: CSSProperties
 }
 
 /**
@@ -16,7 +17,7 @@ interface RevealProps {
  * intersection (threshold 0.12), then stops observing. A 2600ms timer guarantees
  * content shows even if the observer never fires. Reduced-motion is handled in CSS.
  */
-export function Reveal({ children, as: Tag = 'div', delay, className }: RevealProps) {
+export function Reveal({ children, as: Tag = 'div', delay, className, style }: RevealProps) {
   const ref = useRef<HTMLElement | null>(null)
 
   useEffect(() => {
@@ -44,11 +45,11 @@ export function Reveal({ children, as: Tag = 'div', delay, className }: RevealPr
     }
   }, [])
 
-  const style: CSSProperties | undefined =
-    delay !== undefined ? { transitionDelay: `${delay}ms` } : undefined
+  const mergedStyle: CSSProperties | undefined =
+    delay !== undefined ? { ...style, transitionDelay: `${delay}ms` } : style
 
   return (
-    <Tag ref={ref} className={['reveal', className].filter(Boolean).join(' ')} style={style}>
+    <Tag ref={ref} className={['reveal', className].filter(Boolean).join(' ')} style={mergedStyle}>
       {children}
     </Tag>
   )

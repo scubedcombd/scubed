@@ -13,8 +13,10 @@ export default defineConfig({
   testDir: './tests/e2e',
   /* Fail the build on CI if you accidentally left test.only in the source code. */
   forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
+  /* Retry on CI; retry once locally too. admin.e2e seeds via a second getPayload
+   * (its own miniflare D1) that can transiently race the dev server's connection
+   * on the shared local sqlite (SQLITE_BUSY / D1 internal error). */
+  retries: process.env.CI ? 2 : 1,
   /* Opt out of parallel tests on CI. */
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */

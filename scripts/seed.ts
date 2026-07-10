@@ -1,14 +1,16 @@
 // Idempotent content seed. Run with: pnpm seed
 // Uses the Payload Local API against local miniflare D1 bindings (getPlatformProxy).
-// Safe to re-run: existing docs (matched by unique key) are skipped, not duplicated.
+// Safe to re-run: existing docs (matched by an application-level find on
+// name/title/slug) are skipped, not duplicated.
 import 'dotenv/config'
 import { getPayload } from 'payload'
 
 import config from '../src/payload.config'
+import type { Writing } from '../src/payload-types'
 
-type LexicalNode = Record<string, unknown>
+type WritingBody = NonNullable<Writing['body']>
 
-function paragraph(text: string): LexicalNode {
+function paragraph(text: string) {
   return {
     type: 'paragraph',
     format: '',
@@ -21,7 +23,7 @@ function paragraph(text: string): LexicalNode {
   }
 }
 
-function richText(paragraphs: string[]): LexicalNode {
+function richText(paragraphs: string[]): WritingBody {
   return {
     root: {
       type: 'root',
@@ -31,7 +33,7 @@ function richText(paragraphs: string[]): LexicalNode {
       direction: 'ltr',
       children: paragraphs.map(paragraph),
     },
-  }
+  } as unknown as WritingBody
 }
 
 const clients = [
@@ -105,6 +107,9 @@ const writings = [
 ]
 
 async function seed() {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('seed is dev-only')
+  }
   const payloadConfig = await config
   const payload = await getPayload({ config: payloadConfig })
 

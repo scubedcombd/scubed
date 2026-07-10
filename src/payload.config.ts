@@ -62,7 +62,8 @@ export default buildConfig({
   db: sqliteD1Adapter({
     binding: cloudflare.env.D1,
     // Local dev push is on by default. Set PAYLOAD_DISABLE_PUSH=true to skip the
-    // schema reconcile (used by the seed script when tables already exist).
+    // schema reconcile: test:int sets it, and it is useful when re-running the
+    // seed against tables that already exist.
     ...(process.env.PAYLOAD_DISABLE_PUSH === 'true' ? { push: false } : {}),
   }),
   logger: isProduction ? cloudflareLogger : undefined,

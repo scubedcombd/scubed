@@ -7,7 +7,9 @@ export const Writings: CollectionConfig = {
     defaultColumns: ['title', 'tag', 'publishedDate', '_status'],
   },
   access: {
-    read: () => true,
+    // Drafts must not leak publicly: authenticated users see everything, the
+    // public sees only published docs (a boolean here would expose drafts).
+    read: ({ req: { user } }) => (user ? true : { _status: { equals: 'published' } }),
   },
   versions: {
     drafts: true,

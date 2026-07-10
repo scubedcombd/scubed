@@ -1,3 +1,5 @@
+import Link from 'next/link'
+
 import { LogoMark } from './logo-mark'
 
 // TODO(Task 4): source these from src/lib/constants.ts once available.
@@ -20,9 +22,9 @@ export function SiteFooter() {
 
         <nav className="scu-footer__nav" aria-label="Footer">
           {FOOTER_LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="scu-link">
+            <Link key={link.href} href={link.href} className="scu-link">
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 

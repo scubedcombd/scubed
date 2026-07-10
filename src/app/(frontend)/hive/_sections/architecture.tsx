@@ -57,7 +57,10 @@ const ARCH_LAYERS = [
 
 export function Architecture() {
   return (
-    <section id="architecture" style={{ maxWidth: 1320, margin: '0 auto', padding: '120px 16px 0' }}>
+    <section
+      id="architecture"
+      style={{ maxWidth: 1320, margin: '0 auto', padding: '120px 16px 0' }}
+    >
       <div
         style={{
           background: 'var(--charcoal)',
@@ -174,7 +177,13 @@ export function Architecture() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span
-                        style={{ flex: 'none', width: 10, height: 10, borderRadius: '50%', background: layer.dot }}
+                        style={{
+                          flex: 'none',
+                          width: 10,
+                          height: 10,
+                          borderRadius: '50%',
+                          background: layer.dot,
+                        }}
                       />
                       <span style={{ fontWeight: 700, fontSize: '15.5px' }}>{layer.title}</span>
                     </div>
@@ -203,9 +212,17 @@ export function Architecture() {
                   }}
                 >
                   <span
-                    style={{ flex: 'none', width: 10, height: 10, borderRadius: '50%', background: 'var(--maroon)' }}
+                    style={{
+                      flex: 'none',
+                      width: 10,
+                      height: 10,
+                      borderRadius: '50%',
+                      background: 'var(--maroon)',
+                    }}
                   />
-                  <span style={{ fontSize: '13.5px', fontWeight: 600, color: 'rgba(248,244,236,.85)' }}>
+                  <span
+                    style={{ fontSize: '13.5px', fontWeight: 600, color: 'rgba(248,244,236,.85)' }}
+                  >
                     Strict sovereign mode: all external egress blocked at the network policy layer
                   </span>
                 </div>

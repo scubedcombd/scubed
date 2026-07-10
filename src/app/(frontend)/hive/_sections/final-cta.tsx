@@ -32,12 +32,28 @@ export function FinalCta() {
           </h2>
         </Reveal>
         <Reveal delay={100}>
-          <p style={{ fontSize: 18, lineHeight: 1.6, marginTop: 20, maxWidth: '52ch', marginInline: 'auto' }}>
+          <p
+            style={{
+              fontSize: 18,
+              lineHeight: 1.6,
+              marginTop: 20,
+              maxWidth: '52ch',
+              marginInline: 'auto',
+            }}
+          >
             Join the Hive waitlist, or talk to us about an Enterprise pilot on one real workflow.
           </p>
         </Reveal>
         <Reveal delay={200}>
-          <div style={{ display: 'flex', gap: 14, marginTop: 36, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              gap: 14,
+              marginTop: 36,
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            }}
+          >
             <a
               href={WAITLIST_HREF}
               className="scu-pill"

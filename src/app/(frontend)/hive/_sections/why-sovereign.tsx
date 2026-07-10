@@ -42,9 +42,18 @@ export function WhySovereign() {
       >
         {WHY_ITEMS.map((item) => (
           <Reveal key={item.title}>
-            <div style={{ width: 44, height: 22, borderRadius: '22px 22px 0 0', background: item.dot }} />
+            <div
+              style={{ width: 44, height: 22, borderRadius: '22px 22px 0 0', background: item.dot }}
+            />
             <h3 style={{ fontSize: 22, marginTop: 20 }}>{item.title}</h3>
-            <p style={{ fontSize: '16.5px', lineHeight: 1.6, color: 'var(--ink-soft)', marginTop: 10 }}>
+            <p
+              style={{
+                fontSize: '16.5px',
+                lineHeight: 1.6,
+                color: 'var(--ink-soft)',
+                marginTop: 10,
+              }}
+            >
               {item.body}
             </p>
           </Reveal>

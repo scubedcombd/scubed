@@ -14,8 +14,7 @@ export interface ContactFields {
 // otherwise leave `result.error` unresolved. This keeps access type-safe with no
 // runtime change.
 export type ValidateResult =
-  | { ok: true; fields: ContactFields; error?: never }
-  | { ok: false; error: string; fields?: never }
+  { ok: true; fields: ContactFields; error?: never } | { ok: false; error: string; fields?: never }
 
 const TIMELINES = ['ASAP', 'This quarter', 'Exploring']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

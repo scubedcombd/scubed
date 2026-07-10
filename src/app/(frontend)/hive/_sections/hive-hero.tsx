@@ -3,10 +3,34 @@ import { WAITLIST_HREF } from './ctas'
 const HEX_CLIP = 'polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)'
 
 const HERO_SHAPES = [
-  { color: 'var(--gold)', width: 58, height: 66, place: { left: '7%', top: '18%' }, duration: '9s' },
-  { color: 'var(--teal)', width: 46, height: 52, place: { right: '8%', top: '22%' }, duration: '11s' },
-  { color: 'var(--coral)', width: 38, height: 44, place: { left: '12%', bottom: '18%' }, duration: '10s' },
-  { color: 'var(--blue)', width: 52, height: 60, place: { right: '11%', bottom: '22%' }, duration: '8s' },
+  {
+    color: 'var(--gold)',
+    width: 58,
+    height: 66,
+    place: { left: '7%', top: '18%' },
+    duration: '9s',
+  },
+  {
+    color: 'var(--teal)',
+    width: 46,
+    height: 52,
+    place: { right: '8%', top: '22%' },
+    duration: '11s',
+  },
+  {
+    color: 'var(--coral)',
+    width: 38,
+    height: 44,
+    place: { left: '12%', bottom: '18%' },
+    duration: '10s',
+  },
+  {
+    color: 'var(--blue)',
+    width: 52,
+    height: 60,
+    place: { right: '11%', bottom: '22%' },
+    duration: '8s',
+  },
 ]
 
 // Bobbing keyframe scoped to this page; reduced-motion users get a still frame.
@@ -132,9 +156,19 @@ export function HiveHero() {
           </p>
 
           <div
-            style={{ display: 'flex', gap: 14, marginTop: 38, flexWrap: 'wrap', justifyContent: 'center' }}
+            style={{
+              display: 'flex',
+              gap: 14,
+              marginTop: 38,
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+            }}
           >
-            <a href={WAITLIST_HREF} className="scu-pill" style={{ fontSize: 16, padding: '15px 30px' }}>
+            <a
+              href={WAITLIST_HREF}
+              className="scu-pill"
+              style={{ fontSize: 16, padding: '15px 30px' }}
+            >
               Join the waitlist <span aria-hidden="true">→</span>
             </a>
             <a

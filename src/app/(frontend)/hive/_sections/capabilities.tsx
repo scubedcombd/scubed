@@ -38,12 +38,23 @@ const CAPS = [
 
 export function Capabilities() {
   return (
-    <section id="capabilities" style={{ maxWidth: 1320, margin: '0 auto', padding: '120px 16px 0' }}>
+    <section
+      id="capabilities"
+      style={{ maxWidth: 1320, margin: '0 auto', padding: '120px 16px 0' }}
+    >
       <Reveal>
         <h2 style={{ maxWidth: '22ch' }}>Two agents, one engine.</h2>
       </Reveal>
       <Reveal delay={100}>
-        <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--ink-soft)', maxWidth: '60ch', marginTop: 14 }}>
+        <p
+          style={{
+            fontSize: 17,
+            lineHeight: 1.6,
+            color: 'var(--ink-soft)',
+            maxWidth: '60ch',
+            marginTop: 14,
+          }}
+        >
           The same category of capability as Claude Code and Codex style tools, running on your
           models, against your systems.
         </p>
@@ -68,9 +79,20 @@ export function Capabilities() {
                 color: 'var(--surface-raised)',
               }}
             >
-              <div style={{ width: 44, height: 22, borderRadius: '22px 22px 0 0', background: 'rgba(248,244,236,.9)' }} />
-              <h3 style={{ fontSize: 26, letterSpacing: '-0.015em', marginTop: 20 }}>{agent.title}</h3>
-              <p style={{ fontSize: '16.5px', lineHeight: 1.6, marginTop: 10, opacity: 0.92 }}>{agent.body}</p>
+              <div
+                style={{
+                  width: 44,
+                  height: 22,
+                  borderRadius: '22px 22px 0 0',
+                  background: 'rgba(248,244,236,.9)',
+                }}
+              />
+              <h3 style={{ fontSize: 26, letterSpacing: '-0.015em', marginTop: 20 }}>
+                {agent.title}
+              </h3>
+              <p style={{ fontSize: '16.5px', lineHeight: 1.6, marginTop: 10, opacity: 0.92 }}>
+                {agent.body}
+              </p>
             </div>
           </Reveal>
         ))}
@@ -86,10 +108,25 @@ export function Capabilities() {
       >
         {CAPS.map((cap) => (
           <Reveal key={cap.title}>
-            <div style={{ height: '100%', background: 'var(--sand)', borderRadius: 22, padding: 26 }}>
+            <div
+              style={{ height: '100%', background: 'var(--sand)', borderRadius: 22, padding: 26 }}
+            >
               <div style={{ width: 14, height: 14, borderRadius: '50%', background: cap.dot }} />
-              <h4 style={{ fontWeight: 700, fontSize: 18, marginTop: 14, letterSpacing: '-0.01em' }}>{cap.title}</h4>
-              <p style={{ fontSize: '14.5px', lineHeight: 1.55, color: 'var(--ink-soft)', marginTop: 6 }}>{cap.body}</p>
+              <h4
+                style={{ fontWeight: 700, fontSize: 18, marginTop: 14, letterSpacing: '-0.01em' }}
+              >
+                {cap.title}
+              </h4>
+              <p
+                style={{
+                  fontSize: '14.5px',
+                  lineHeight: 1.55,
+                  color: 'var(--ink-soft)',
+                  marginTop: 6,
+                }}
+              >
+                {cap.body}
+              </p>
             </div>
           </Reveal>
         ))}

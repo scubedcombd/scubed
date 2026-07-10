@@ -24,7 +24,14 @@ function PointList({ points, dot, color }: { points: string[]; dot: string; colo
       {points.map((point) => (
         <div key={point} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
           <span
-            style={{ flex: 'none', width: 8, height: 8, borderRadius: '50%', background: dot, marginTop: 8 }}
+            style={{
+              flex: 'none',
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              background: dot,
+              marginTop: 8,
+            }}
           />
           <span style={{ fontSize: 16, lineHeight: 1.55, color }}>{point}</span>
         </div>
@@ -88,8 +95,8 @@ export function DeploymentModes() {
               </span>
             </div>
             <p style={{ fontSize: 17, lineHeight: 1.6, color: 'var(--ink-soft)', marginTop: 14 }}>
-              Hosted by us, open to anyone. The same assistant, coding, and knowledge work capability
-              as the big consumer AI products, billed for what you use.
+              Hosted by us, open to anyone. The same assistant, coding, and knowledge work
+              capability as the big consumer AI products, billed for what you use.
             </p>
             <PointList points={CLOUD_POINTS} dot="var(--coral)" color="var(--charcoal)" />
             <a
@@ -110,7 +117,9 @@ export function DeploymentModes() {
         </Reveal>
 
         <Reveal delay={100}>
-          <div style={{ ...cardBase, background: 'var(--charcoal)', color: 'var(--surface-raised)' }}>
+          <div
+            style={{ ...cardBase, background: 'var(--charcoal)', color: 'var(--surface-raised)' }}
+          >
             <div style={cardHead}>
               <h3 style={{ fontSize: 32, letterSpacing: '-0.02em' }}>Hive Enterprise</h3>
               <span
@@ -124,7 +133,14 @@ export function DeploymentModes() {
                 IN PILOT
               </span>
             </div>
-            <p style={{ fontSize: 17, lineHeight: 1.6, color: 'rgba(248,244,236,.85)', marginTop: 14 }}>
+            <p
+              style={{
+                fontSize: 17,
+                lineHeight: 1.6,
+                color: 'rgba(248,244,236,.85)',
+                marginTop: 14,
+              }}
+            >
               For sensitive industries that need control. The full platform installed on
               infrastructure you own, deeply customizable, and air-gappable when it has to be.
             </p>

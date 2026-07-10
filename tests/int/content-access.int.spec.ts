@@ -14,7 +14,9 @@ describe('writings draft access control', () => {
   beforeAll(async () => {
     const payloadConfig = await config
     payload = await getPayload({ config: payloadConfig })
-    await payload.delete({ collection: 'writings', where: { slug: { equals: slug } } }).catch(() => {})
+    await payload
+      .delete({ collection: 'writings', where: { slug: { equals: slug } } })
+      .catch(() => {})
     await payload.create({
       collection: 'writings',
       draft: true,
@@ -29,7 +31,9 @@ describe('writings draft access control', () => {
   })
 
   afterAll(async () => {
-    await payload.delete({ collection: 'writings', where: { slug: { equals: slug } } }).catch(() => {})
+    await payload
+      .delete({ collection: 'writings', where: { slug: { equals: slug } } })
+      .catch(() => {})
   })
 
   it('hides the draft from unauthenticated reads', async () => {

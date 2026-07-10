@@ -18,7 +18,9 @@ const PILOT_COLS = [
 export function Pilot() {
   return (
     <section id="pilot" style={{ maxWidth: 1320, margin: '0 auto', padding: '120px 16px 0' }}>
-      <div style={{ background: 'var(--sand)', borderRadius: 30, padding: 'clamp(40px, 5vw, 72px)' }}>
+      <div
+        style={{ background: 'var(--sand)', borderRadius: 30, padding: 'clamp(40px, 5vw, 72px)' }}
+      >
         <Reveal>
           <span
             style={{
@@ -74,7 +76,14 @@ export function Pilot() {
               >
                 {col.head}
               </div>
-              <p style={{ fontSize: '16.5px', lineHeight: 1.62, color: 'var(--charcoal)', marginTop: 12 }}>
+              <p
+                style={{
+                  fontSize: '16.5px',
+                  lineHeight: 1.62,
+                  color: 'var(--charcoal)',
+                  marginTop: 12,
+                }}
+              >
                 {col.body}
               </p>
             </Reveal>

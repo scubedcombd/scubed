@@ -32,11 +32,19 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
+      // Use the system-installed Google Chrome. Playwright's managed chromium
+      // download fails to extract reliably in this environment; system chrome is
+      // present and stable. Run `pnpm exec playwright install chromium` and
+      // switch this to 'chromium' if you prefer the pinned browser.
+      use: { ...devices['Desktop Chrome'], channel: 'chrome' },
     },
   ],
   webServer: {
-    command: 'pnpm dev',
+    // PAYLOAD_DISABLE_PUSH stops the dev server reconciling the D1 schema on
+    // boot. That boot-time write raced admin.e2e's seedTestUser (a second
+    // miniflare D1 connection) and caused SQLITE_BUSY. Schema already exists in
+    // .wrangler from migrations/int tests, so the push is unnecessary here.
+    command: 'cross-env PAYLOAD_DISABLE_PUSH=true pnpm dev',
     reuseExistingServer: true,
     url: 'http://localhost:3000',
   },

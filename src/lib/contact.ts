@@ -8,7 +8,14 @@ export interface ContactFields {
   message: string
 }
 
-export type ValidateResult = { ok: true; fields: ContactFields } | { ok: false; error: string }
+// The false branch carries `fields?: never` and the true branch `error?: never`
+// so both members expose both keys. tsconfig sets strictNullChecks: false, under
+// which a bare boolean discriminant does not narrow, so `if (!result.ok)` would
+// otherwise leave `result.error` unresolved. This keeps access type-safe with no
+// runtime change.
+export type ValidateResult =
+  | { ok: true; fields: ContactFields; error?: never }
+  | { ok: false; error: string; fields?: never }
 
 const TIMELINES = ['ASAP', 'This quarter', 'Exploring']
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

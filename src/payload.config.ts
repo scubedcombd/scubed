@@ -67,7 +67,7 @@ export default buildConfig({
     ...(process.env.PAYLOAD_DISABLE_PUSH === 'true' ? { push: false } : {}),
   }),
   logger: isProduction ? cloudflareLogger : undefined,
-  storage: [
+  plugins: [
     r2Storage({
       bucket: cloudflare.env.R2,
       collections: { media: true },

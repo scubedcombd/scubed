@@ -1,19 +1,27 @@
+import { Hanken_Grotesk } from 'next/font/google'
 import React from 'react'
+
 import './styles.css'
 
+const hanken = Hanken_Grotesk({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  variable: '--font-hanken',
+})
+
 export const metadata = {
-  description: 'A blank template using Payload in a Next.js app.',
-  title: 'Payload Blank Template',
+  title: 'S Cubed Technology',
+  description:
+    'AI strategy, machine learning, and full-stack software, delivered as one practice from Canada and Bangladesh.',
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    <html lang="en">
-      <body>
-        <main>{children}</main>
-      </body>
+    <html lang="en" className={hanken.variable}>
+      <body>{children}</body>
     </html>
   )
 }

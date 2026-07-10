@@ -1,62 +1,57 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
-import { getPayload } from 'payload'
-import React from 'react'
-import { fileURLToPath } from 'url'
+import { Reveal } from '@/components/reveal'
+import { Shape } from '@/components/shapes'
+import { SiteFooter } from '@/components/site-footer'
+import { SiteNav } from '@/components/site-nav'
 
-import config from '@/payload.config'
-import './styles.css'
+// TODO(Task 4): this page is a design-system preview and gets replaced by the
+// real landing page. Nav items and CTA should come from src/lib/constants.ts.
+const NAV_ITEMS = [
+  { label: 'Services', href: '/#services' },
+  { label: 'Hive', href: '/hive' },
+  { label: 'Insights', href: '/insights' },
+]
+const CTA = { label: 'Book a call', href: 'https://cal.com/sakibsadmanshajib/30min' }
 
-export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
-
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
-
+export default function HomePage() {
   return (
-    <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user || !('email' in user) ? (
-          <h1>Welcome to your new project.</h1>
-        ) : (
-          <h1>Welcome back, {user.email}</h1>
-        )}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
+    <>
+      <SiteNav items={NAV_ITEMS} cta={CTA} />
+
+      <main className="container" style={{ paddingTop: 160, paddingBottom: 96 }}>
+        <Reveal>
+          <p className="section-label">Design system preview</p>
+        </Reveal>
+
+        <Reveal as="h1" delay={80}>
+          AI that ships.
+          <br />
+          Software that lasts.
+        </Reveal>
+
+        <Reveal delay={160}>
+          <div
+            style={{
+              display: 'flex',
+              gap: 24,
+              flexWrap: 'wrap',
+              alignItems: 'flex-end',
+              marginTop: 56,
+              padding: 64,
+              background: 'var(--sand)',
+              borderRadius: 'var(--radius-lg)',
+            }}
           >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
-        </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
-    </div>
+            <Shape kind="circle" color="var(--gold)" />
+            <Shape kind="arch" color="var(--teal)" />
+            <Shape kind="rsq" color="var(--blue)" />
+            <Shape kind="tomb" color="var(--maroon)" />
+            <Shape kind="diamond" color="var(--lilac)" />
+            <Shape kind="leaf" color="var(--coral)" />
+          </div>
+        </Reveal>
+      </main>
+
+      <SiteFooter />
+    </>
   )
 }

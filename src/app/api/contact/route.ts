@@ -19,7 +19,15 @@ function seeOther(location: string): Response {
 
 async function verifyTurnstile(token: string, remoteip: string): Promise<boolean> {
   if (!token) return false
-  const secret = process.env.TURNSTILE_SECRET_KEY || DUMMY_TURNSTILE_SECRET
+  // Fail closed: the dummy always-pass secret is allowed only outside production.
+  // A missing secret in production must reject, not silently open the bot gate.
+  const secret =
+    process.env.TURNSTILE_SECRET_KEY ||
+    (process.env.NODE_ENV !== 'production' ? DUMMY_TURNSTILE_SECRET : '')
+  if (!secret) {
+    console.error('[contact] TURNSTILE_SECRET_KEY not configured')
+    return false
+  }
   const body = new URLSearchParams({ secret, response: token })
   if (remoteip) body.set('remoteip', remoteip)
   try {
@@ -35,7 +43,7 @@ async function sendLeadEmail(fields: Parameters<typeof buildLeadEmail>[0]): Prom
   const email = buildLeadEmail(fields)
   const key = process.env.RESEND_API_KEY
   if (!key) {
-    console.warn('[contact] RESEND_API_KEY not set, dry run:', email.subject)
+    console.warn('[contact] RESEND_API_KEY not set, dry run (lead not emailed)')
     return
   }
   try {
@@ -52,7 +60,13 @@ async function sendLeadEmail(fields: Parameters<typeof buildLeadEmail>[0]): Prom
   }
 }
 
+const MAX_BODY_BYTES = 32768
+
 export async function POST(request: Request): Promise<Response> {
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BODY_BYTES) {
+    return json({ error: 'payload too large' }, 413)
+  }
+
   const form = await request.formData()
   const data: Record<string, string> = {}
   for (const [key, value] of form.entries()) {

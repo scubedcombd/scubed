@@ -64,6 +64,21 @@ describe('validateContact', () => {
   it('rejects an over-long message', () => {
     expect(validateContact({ ...validData, message: 'x'.repeat(5001) }).ok).toBe(false)
   })
+
+  it('flattens control chars (CRLF header injection) in name', () => {
+    const r = validateContact({ ...validData, name: 'Ada\r\nBcc: evil@example.com' })
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.fields.name).not.toMatch(/[\r\n]/)
+      expect(r.fields.name).toContain('Bcc')
+    }
+  })
+
+  it('keeps newlines in message but strips carriage returns', () => {
+    const r = validateContact({ ...validData, message: 'Line1\r\nLine2' })
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.fields.message).toBe('Line1\nLine2')
+  })
 })
 
 describe('buildBookingRedirect', () => {
@@ -219,5 +234,23 @@ describe('POST /api/contact', () => {
     const res = await POST(formRequest({ ...validData, 'cf-turnstile-response': 'tok' }))
     expect(res.status).toBe(303)
     expect(console.warn).toHaveBeenCalled()
+  })
+
+  it('production with no TURNSTILE_SECRET_KEY fails closed → 403', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('TURNSTILE_SECRET_KEY', '')
+    const res = await POST(formRequest({ ...validData, 'cf-turnstile-response': 'tok' }))
+    expect(res.status).toBe(403)
+    expect(console.error).toHaveBeenCalled()
+  })
+
+  it('oversized body → 413 before parsing', async () => {
+    // content-length is a forbidden header on a constructed Request, so stub it;
+    // real Workers requests always carry it.
+    const bigReq = {
+      headers: { get: (h: string) => (h === 'content-length' ? '40000' : null) },
+    } as unknown as Request
+    const res = await POST(bigReq)
+    expect(res.status).toBe(413)
   })
 })

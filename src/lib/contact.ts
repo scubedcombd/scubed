@@ -21,11 +21,14 @@ export function validateContact(data: Record<string, string>): ValidateResult {
     return { ok: false, error: 'spam' }
   }
 
-  const name = (data.name ?? '').trim()
+  // Flatten control chars (incl. CR/LF) to spaces on single-line fields, and
+  // strip them from the message except newlines, to block header/log injection.
+  const flatten = (s: string) => s.replace(/[\r\n\x00-\x1f\x7f]/g, ' ')
+  const name = flatten((data.name ?? '').trim())
   const email = (data.email ?? '').trim()
-  const company = (data.company ?? '').trim()
+  const company = flatten((data.company ?? '').trim())
   const timeline = (data.timeline ?? '').trim()
-  const message = (data.message ?? '').trim()
+  const message = (data.message ?? '').trim().replace(/[\x00-\x09\x0b-\x1f\x7f]/g, '')
 
   if (!name) return { ok: false, error: 'Name is required' }
   if (!email) return { ok: false, error: 'Email is required' }

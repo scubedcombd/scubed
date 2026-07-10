@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 
 import { Reveal } from '@/components/reveal'
 import { Shape, type ShapeKind } from '@/components/shapes'
@@ -160,9 +161,9 @@ export default async function InsightsPage() {
                   healthcare, and the public sector.
                 </p>
                 <div style={{ marginTop: 32 }}>
-                  <a href="/hive" className="scu-pill">
+                  <Link href="/hive" className="scu-pill">
                     Explore Hive <span className={styles.arrow}>&rarr;</span>
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -333,7 +334,7 @@ export default async function InsightsPage() {
             >
               {writings.map((writing) => (
                 <Reveal key={writing.id}>
-                  <a
+                  <Link
                     href={`/writing/${writing.slug}`}
                     className={styles.post}
                     style={{
@@ -393,7 +394,7 @@ export default async function InsightsPage() {
                         {formatDate(writing.publishedDate)}
                       </time>
                     </div>
-                  </a>
+                  </Link>
                 </Reveal>
               ))}
             </div>

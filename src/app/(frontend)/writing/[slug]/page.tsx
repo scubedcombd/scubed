@@ -1,5 +1,6 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ComponentProps } from 'react'
 
@@ -132,9 +133,9 @@ export default async function ArticlePage({ params }: ArticleParams) {
           </div>
 
           <div style={{ marginTop: 56, marginBottom: 24 }}>
-            <a href="/insights" className="scu-link" style={{ fontWeight: 600 }}>
+            <Link href="/insights" className="scu-link" style={{ fontWeight: 600 }}>
               &larr; Insights
-            </a>
+            </Link>
           </div>
         </article>
       </main>

@@ -1,0 +1,54 @@
+/* Prose styling for the rendered lexical body. Comfortable reading measure. */
+
+.body {
+  font-size: 19px;
+  line-height: 1.75;
+  color: var(--charcoal);
+}
+
+.body > * + * {
+  margin-top: 1.35em;
+}
+
+.body p {
+  max-width: 68ch;
+}
+
+.body h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  margin-top: 1.8em;
+  line-height: 1.15;
+}
+
+.body h3 {
+  font-size: clamp(20px, 2vw, 24px);
+  margin-top: 1.6em;
+}
+
+.body ul,
+.body ol {
+  max-width: 68ch;
+  padding-left: 1.3em;
+}
+
+.body li + li {
+  margin-top: 0.5em;
+}
+
+.body a {
+  color: var(--coral);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.body blockquote {
+  margin-left: 0;
+  padding-left: 22px;
+  border-left: 3px solid var(--coral);
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.body strong {
+  font-weight: 700;
+}

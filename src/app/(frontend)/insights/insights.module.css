@@ -1,0 +1,32 @@
+/* Insights-only styling that inline styles can't express (hover, descendant rules). */
+
+.post {
+  transition: background 0.3s ease;
+}
+
+.post:hover {
+  background: var(--sand);
+}
+
+.post:hover .arrow {
+  transform: translateX(5px);
+}
+
+.arrow {
+  display: inline-block;
+  transition: transform 0.35s ease;
+}
+
+.workTile:hover {
+  transform: translateY(-4px);
+}
+
+.workTile {
+  transition:
+    transform 0.4s cubic-bezier(0.16, 0.84, 0.44, 1),
+    box-shadow 0.4s ease;
+}
+
+.workTile:hover {
+  box-shadow: 0 20px 44px -24px rgba(43, 43, 40, 0.45);
+}

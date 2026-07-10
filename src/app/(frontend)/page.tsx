@@ -1,54 +1,45 @@
-import { Reveal } from '@/components/reveal'
-import { Shape } from '@/components/shapes'
+import type { Metadata } from 'next'
+
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
 
-// TODO(Task 4): this page is a design-system preview and gets replaced by the
-// real landing page. Nav items and CTA should come from src/lib/constants.ts.
+import { AiReview } from './_sections/ai-review'
+import { Clients } from './_sections/clients'
+import { Company } from './_sections/company'
+import { Contact } from './_sections/contact'
+import { Hero } from './_sections/hero'
+import { Industries } from './_sections/industries'
+import { Services } from './_sections/services'
+
 const NAV_ITEMS = [
-  { label: 'Services', href: '/#services' },
+  { label: 'Services', href: '#services' },
+  { label: 'Clients', href: '#clients' },
+  { label: 'Company', href: '#company' },
   { label: 'Hive', href: '/hive' },
   { label: 'Insights', href: '/insights' },
 ]
-const CTA = { label: 'Book a call', href: 'https://cal.com/sakibsadmanshajib/30min' }
+
+const NAV_CTA = { label: 'Request a review', href: '#contact' }
+
+export const metadata: Metadata = {
+  title: 'S Cubed Technology, AI and software consultancy',
+  description:
+    'S Cubed is an AI and software practice operating from Canada and Bangladesh. Strategy, machine learning, and full-stack engineering from one senior team.',
+}
 
 export default function HomePage() {
   return (
     <>
-      <SiteNav items={NAV_ITEMS} cta={CTA} />
+      <SiteNav items={NAV_ITEMS} cta={NAV_CTA} />
 
-      <main className="container" style={{ paddingTop: 160, paddingBottom: 96 }}>
-        <Reveal>
-          <p className="section-label">Design system preview</p>
-        </Reveal>
-
-        <Reveal as="h1" delay={80}>
-          AI that ships.
-          <br />
-          Software that lasts.
-        </Reveal>
-
-        <Reveal delay={160}>
-          <div
-            style={{
-              display: 'flex',
-              gap: 24,
-              flexWrap: 'wrap',
-              alignItems: 'flex-end',
-              marginTop: 56,
-              padding: 64,
-              background: 'var(--sand)',
-              borderRadius: 'var(--radius-lg)',
-            }}
-          >
-            <Shape kind="circle" color="var(--gold)" />
-            <Shape kind="arch" color="var(--teal)" />
-            <Shape kind="rsq" color="var(--blue)" />
-            <Shape kind="tomb" color="var(--maroon)" />
-            <Shape kind="diamond" color="var(--lilac)" />
-            <Shape kind="leaf" color="var(--coral)" />
-          </div>
-        </Reveal>
+      <main>
+        <Hero />
+        <Clients />
+        <Services />
+        <AiReview />
+        <Industries />
+        <Company />
+        <Contact />
       </main>
 
       <SiteFooter />

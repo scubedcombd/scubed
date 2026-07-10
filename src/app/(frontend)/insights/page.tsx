@@ -6,6 +6,7 @@ import { Shape, type ShapeKind } from '@/components/shapes'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
 import { getWorks, getWritings } from '@/lib/content'
+import { buildMetadata } from '@/lib/seo'
 
 import styles from './insights.module.css'
 
@@ -52,11 +53,13 @@ function formatDate(iso: string): string {
   return Number.isNaN(date.getTime()) ? '' : DATE_FMT.format(date)
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Insights | S Cubed Technology',
   description:
     "Selected work, writing from real engagements, and Hive, the sovereign AI system we're building now.",
-}
+  path: '/insights',
+  ogImage: '/og/insights.png',
+})
 
 export default async function InsightsPage() {
   const [works, writings] = await Promise.all([getWorks(), getWritings()])

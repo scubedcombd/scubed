@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
+import { JsonLd, buildMetadata, orgJsonLd } from '@/lib/seo'
 
 import { AiReview } from './_sections/ai-review'
 import { Clients } from './_sections/clients'
@@ -21,15 +22,17 @@ const NAV_ITEMS = [
 
 const NAV_CTA = { label: 'Request a review', href: '#contact' }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'S Cubed Technology, AI and software consultancy',
   description:
     'S Cubed is an AI and software practice operating from Canada and Bangladesh. Strategy, machine learning, and full-stack engineering from one senior team.',
-}
+  path: '/',
+})
 
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={orgJsonLd()} />
       <SiteNav items={NAV_ITEMS} cta={NAV_CTA} />
 
       <main>

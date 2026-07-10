@@ -1,6 +1,8 @@
 import { Hanken_Grotesk } from 'next/font/google'
 import React from 'react'
 
+import { SITE_URL } from '@/lib/constants'
+
 import './styles.css'
 
 const hanken = Hanken_Grotesk({
@@ -11,6 +13,7 @@ const hanken = Hanken_Grotesk({
 })
 
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'S Cubed Technology',
   description:
     'AI strategy, machine learning, and full-stack software, delivered as one practice from Canada and Bangladesh.',

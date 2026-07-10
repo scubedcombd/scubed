@@ -5,6 +5,7 @@ import { Shape } from '@/components/shapes'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
 import { BOOKING_URL, CONTACT_EMAIL } from '@/lib/constants'
+import { buildMetadata } from '@/lib/seo'
 
 import styles from '../utility-pages.module.css'
 
@@ -17,11 +18,12 @@ const CTA = { label: 'Book a call', href: BOOKING_URL }
 
 const LAST_UPDATED = '10 July 2026'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Privacy Policy | S Cubed Technology',
   description:
     'How S Cubed Technology handles the information you share through this site, in plain language.',
-}
+  path: '/privacy',
+})
 
 const mailto = `mailto:${CONTACT_EMAIL}`
 

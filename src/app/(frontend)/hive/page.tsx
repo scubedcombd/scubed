@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
+import { buildMetadata } from '@/lib/seo'
 
 import { Architecture } from './_sections/architecture'
 import { Capabilities } from './_sections/capabilities'
@@ -20,11 +21,13 @@ const NAV_ITEMS = [
   { label: 'S Cubed', href: '/' },
 ]
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildMetadata({
   title: 'Hive, sovereign AI platform | S Cubed Technology',
   description:
     'Hive is a sovereign AI system: assistant, coding, and knowledge work AI that runs entirely inside your own infrastructure, under your own keys.',
-}
+  path: '/hive',
+  ogImage: '/og/hive.png',
+})
 
 export default function HivePage() {
   return (

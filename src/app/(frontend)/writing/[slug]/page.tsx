@@ -9,6 +9,7 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
 import { BOOKING_URL } from '@/lib/constants'
 import { getWriting, getWritings } from '@/lib/content'
+import { JsonLd, articleJsonLd, breadcrumbJsonLd, buildMetadata } from '@/lib/seo'
 
 import styles from './article.module.css'
 
@@ -47,10 +48,13 @@ export async function generateMetadata({ params }: ArticleParams): Promise<Metad
   const { slug } = await params
   const writing = await getWriting(slug)
   if (!writing) return { title: 'Writing | S Cubed Technology' }
-  return {
+  return buildMetadata({
     title: `${writing.title} | S Cubed Technology`,
     description: writing.excerpt,
-  }
+    path: `/writing/${writing.slug}`,
+    type: 'article',
+    publishedTime: writing.publishedDate,
+  })
 }
 
 export default async function ArticlePage({ params }: ArticleParams) {
@@ -62,6 +66,13 @@ export default async function ArticlePage({ params }: ArticleParams) {
 
   return (
     <>
+      <JsonLd data={articleJsonLd(writing)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'Insights', path: '/insights' },
+          { name: writing.title, path: `/writing/${writing.slug}` },
+        ])}
+      />
       <SiteNav items={NAV_ITEMS} cta={NAV_CTA} />
 
       <main>

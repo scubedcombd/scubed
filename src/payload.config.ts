@@ -10,6 +10,9 @@ import { r2Storage } from '@payloadcms/storage-r2'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Clients } from './collections/Clients'
+import { Works } from './collections/Works'
+import { Writings } from './collections/Writings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -50,13 +53,18 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, Clients, Works, Writings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteD1Adapter({ binding: cloudflare.env.D1 }),
+  db: sqliteD1Adapter({
+    binding: cloudflare.env.D1,
+    // Local dev push is on by default. Set PAYLOAD_DISABLE_PUSH=true to skip the
+    // schema reconcile (used by the seed script when tables already exist).
+    ...(process.env.PAYLOAD_DISABLE_PUSH === 'true' ? { push: false } : {}),
+  }),
   logger: isProduction ? cloudflareLogger : undefined,
   storage: [
     r2Storage({

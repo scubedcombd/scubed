@@ -1,0 +1,107 @@
+name: Deploy (static, free)
+
+# Free-tier deployment: a fully static export of the public site to Cloudflare
+# static assets, plus a tiny standalone contact Worker. Committed ENABLED but
+# manual-only (workflow_dispatch, no push trigger) so the founder activates it
+# deliberately. See README "Deployment modes".
+#
+# First activation: run with skip_worker = false to deploy the contact Worker
+# and set its Turnstile secret. Publishing content later: re-run with the default
+# skip_worker = true to rebuild + redeploy the static assets only.
+on:
+  workflow_dispatch:
+    inputs:
+      skip_worker:
+        description: 'Content rebuild only (skip the contact Worker deploy)'
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-static
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  build-static:
+    name: build-static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # PAYLOAD_SECRET must be non-empty for the build. The public Turnstile site
+      # key is already the code default; no NEXT_PUBLIC_* needed here.
+      - name: Write build env
+        run: |
+          cat > .env <<EOF
+          PAYLOAD_SECRET=${{ secrets.PAYLOAD_SECRET }}
+          EOF
+      # The committed wrangler.jsonc keeps D1 remote:true, so the export reads the
+      # production D1 (published content) via the API token. Not flipped here.
+      - name: Build static export
+        run: pnpm build:static
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Upload static output
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-out
+          path: out/
+          retention-days: 3
+
+  deploy-assets:
+    name: deploy-assets
+    needs: build-static
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Download static output
+        uses: actions/download-artifact@v4
+        with:
+          name: static-out
+          path: out/
+      - name: Deploy static assets
+        run: npx wrangler deploy --config wrangler.static.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  deploy-contact-worker:
+    name: deploy-contact-worker
+    needs: deploy-assets
+    # Skipped on content-only rebuilds (skip_worker defaults to true).
+    if: ${{ !inputs.skip_worker }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Deploy contact Worker
+        run: npx wrangler deploy --config workers/contact/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Runs after the Worker exists. Piped via stdin so it never appears in argv or logs.
+      - name: Apply Worker Turnstile secret
+        run: printf '%s' "$TURNSTILE_SECRET_KEY" | npx wrangler secret put TURNSTILE_SECRET_KEY --config workers/contact/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}

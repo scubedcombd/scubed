@@ -1,0 +1,133 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Cancel superseded runs on the same ref (a new push to a PR supersedes the old).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '24'
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx tsc --noEmit
+
+  int:
+    name: int
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Tests read config from .env (dotenv). Turnstile values are Cloudflare's
+      # public always-pass test keys, safe to commit:
+      # https://developers.cloudflare.com/turnstile/troubleshooting/testing/
+      - name: Write CI env
+        run: |
+          cat > .env <<'EOF'
+          PAYLOAD_SECRET=ci-secret
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          EOF
+      # test:int runs with PAYLOAD_DISABLE_PUSH=true, so the local miniflare D1
+      # schema must exist first. migrate builds it into .wrangler (local, no CF creds).
+      - name: Build local D1 schema
+        run: pnpm payload migrate
+        env:
+          PAYLOAD_SECRET: ci-secret
+      - run: pnpm test:int
+
+  e2e:
+    name: e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # playwright.config uses channel:'chrome'; ubuntu-latest ships Google Chrome.
+      - name: Verify Google Chrome present
+        run: google-chrome --version
+      - name: Write CI env
+        run: |
+          cat > .env <<'EOF'
+          PAYLOAD_SECRET=ci-secret
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          EOF
+      # e2e webServer runs `pnpm dev` with PAYLOAD_DISABLE_PUSH=true, so schema
+      # must exist before the dev server and seedTestUser touch the local D1.
+      - name: Build local D1 schema
+        run: pnpm payload migrate
+        env:
+          PAYLOAD_SECRET: ci-secret
+      - run: pnpm test:e2e
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Write CI env
+        run: |
+          cat > .env <<'EOF'
+          PAYLOAD_SECRET=ci-secret
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA
+          TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+          EOF
+      # The committed wrangler.jsonc points D1 at the remote binding. The CI build
+      # must not reach Cloudflare, so use the local binding here only (never committed).
+      - name: Use local D1 binding for CI build
+        run: sed -i 's/"remote": true/"remote": false/' wrangler.jsonc
+      - run: pnpm build
+      - name: OpenNext Cloudflare build
+        run: npx opennextjs-cloudflare build

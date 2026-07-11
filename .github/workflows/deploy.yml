@@ -1,0 +1,62 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+# One deploy at a time; never cancel a deploy already uploading a Worker.
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # PAYLOAD_SECRET must be non-empty for the production build. The authoritative
+      # runtime value is applied as a Worker secret after deploy (see last step).
+      - name: Write build env
+        run: |
+          cat > .env <<EOF
+          PAYLOAD_SECRET=${{ secrets.PAYLOAD_SECRET }}
+          EOF
+      # Apply migrations to the REMOTE D1 (production = top-level wrangler env, no --env flag).
+      - name: Migrate remote D1
+        run: pnpm payload migrate
+        env:
+          NODE_ENV: production
+          PAYLOAD_SECRET: ignore
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Optimize D1
+        run: npx wrangler d1 execute D1 --command 'PRAGMA optimize' --remote
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # NOTE: the first deploy FAILS until the Cloudflare account is on Workers Paid
+      # (free plan enforces a 3 MB Worker size limit). Re-run this workflow after upgrading.
+      - name: Build and deploy Worker
+        run: npx opennextjs-cloudflare build && npx opennextjs-cloudflare deploy
+        env:
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Runs only after a successful deploy (the Worker must exist). Pipes values via
+      # stdin so they never appear in argv or logs.
+      - name: Apply Worker runtime secrets
+        run: |
+          printf '%s' "$PAYLOAD_SECRET"        | npx wrangler secret put PAYLOAD_SECRET
+          printf '%s' "$TURNSTILE_SECRET_KEY"  | npx wrangler secret put TURNSTILE_SECRET_KEY
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAYLOAD_SECRET: ${{ secrets.PAYLOAD_SECRET }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}

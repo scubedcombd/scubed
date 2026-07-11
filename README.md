@@ -1,119 +1,133 @@
-# Payload Cloudflare Template
+# S Cubed Website
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/payloadcms/payload/tree/main/templates/with-cloudflare-d1)
+Marketing site and CMS for S Cubed, built on Next.js and Payload, deployed to Cloudflare Workers.
 
-**This can only be deployed on Paid Workers right now due to size limits.** This template comes configured with the bare minimum to get started on anything you need.
+## Stack
 
-## Quick start
+- **Next.js 15** (App Router, React 19)
+- **Payload 3** CMS (admin at `/admin`)
+- **Cloudflare Workers** via [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare)
+- **D1** (SQLite) for content, **R2** for media
+- **Cloudflare Turnstile** anti-spam on the contact form
+- **pnpm** package manager, **Node 24+**
 
-This template can be deployed directly to Cloudflare Workers by clicking the button to take you to the setup screen.
+## Local development
 
-From there you can connect your code to a git provider such Github or Gitlab, name your Workers, D1 Database and R2 Bucket as well as attach any additional environment variables or services you need.
+```bash
+pnpm install          # install deps
+cp .env.example .env  # then fill in the values below
+pnpm dev              # http://localhost:3000  (admin at /admin)
+pnpm seed             # seed sample content
+```
 
-## Quick Start - local setup
+### Environment
 
-To spin up this template locally, follow these steps:
+Copy `.env.example` to `.env` and set:
 
-### Clone
+- `PAYLOAD_SECRET` — any random string locally (`openssl rand -hex 32`).
+- `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` — use Cloudflare's
+  [always-pass test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)
+  locally so dev never calls the real challenge network.
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. Cloudflare will connect your app to a git provider such as Github and you can access your code from there.
+`.env` is gitignored. The production site key is baked in as a code default; the
+production secret key and `PAYLOAD_SECRET` are stored as Cloudflare Worker secrets.
 
-### Local Development
+## Testing
 
-## How it works
+```bash
+pnpm test        # integration + e2e
+pnpm test:int    # vitest integration tests (local miniflare D1)
+pnpm test:e2e    # playwright e2e (uses system Google Chrome)
+```
+
+Both suites run against a local miniflare-backed D1. If the schema does not exist
+yet (fresh checkout), build it first with `pnpm payload migrate`.
+
+## Deploy
+
+Deployment is automated: **merge to `main`** and the
+[`deploy` workflow](.github/workflows/deploy.yml) runs the remote D1 migrations,
+builds the Worker, and deploys it to Cloudflare. Every pull request and push to
+`main` runs [CI](.github/workflows/ci.yml): lint, typecheck, integration, e2e, build.
+
+> Requires the Cloudflare account to be on **Workers Paid** — the free plan's 3 MB
+> Worker size limit rejects this bundle.
+
+To deploy manually:
+
+```bash
+pnpm run deploy   # migrate remote D1, build, and deploy the Worker
+```
+
+---
+
+## Template reference (Payload Cloudflare D1)
+
+> The project was bootstrapped from Payload's `with-cloudflare-d1` template. The
+> reference notes below are kept for the Cloudflare/Payload specifics.
+
+### How it works
 
 Out of the box, using [`Wrangler`](https://developers.cloudflare.com/workers/wrangler/) will automatically create local bindings for you to connect to the remote services and it can even create a local mock of the services you're using with Cloudflare.
 
-We've pre-configured Payload for you with the following:
+Payload is pre-configured with the following:
 
-### Collections
+#### Collections
 
 See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
 
-- #### Users (Authentication)
+- **Users (Authentication)** — auth-enabled collection with access to the admin panel. See the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+- **Media** — the uploads-enabled collection.
 
-  Users are auth-enabled collections that have access to the admin panel.
+#### Image Storage (R2)
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/main/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+Images are served from an R2 bucket, which you can further configure to use a CDN.
 
-- #### Media
+#### D1 Database
 
-  This is the uploads enabled collection.
+The Worker has direct access to a D1 SQLite database which Wrangler can connect to locally; note there is no connection string as with other providers.
 
-### Image Storage (R2)
+You can enable read replicas by adding `readReplicas: 'first-primary'` in the DB adapter and enabling it on your D1 Cloudflare dashboard. See the [D1 read replicas docs](https://payloadcms.com/docs/database/sqlite#d1-read-replicas).
 
-Images will be served from an R2 bucket which you can then further configure to use a CDN to serve for your frontend directly.
+### Working with Cloudflare
 
-### D1 Database
-
-The Worker will have direct access to a D1 SQLite database which Wrangler can connect locally to, just note that you won't have a connection string as you would typically with other providers.
-
-You can enable read replicas by adding `readReplicas: 'first-primary'` in the DB adapter and then enabling it on your D1 Cloudflare dashboard. Read more about this feature on [our docs](https://payloadcms.com/docs/database/sqlite#d1-read-replicas).
-
-## Working with Cloudflare
-
-Firstly, after installing dependencies locally you need to authenticate with Wrangler by running:
+After installing dependencies locally, authenticate with Wrangler:
 
 ```bash
 pnpm wrangler login
 ```
 
-This will take you to Cloudflare to login and then you can use the Wrangler CLI locally for anything, use `pnpm wrangler help` to see all available options.
+Wrangler automatically binds your services for local development when you run `pnpm dev`.
 
-Wrangler is pretty smart so it will automatically bind your services for local development just by running `pnpm dev`.
+### Deployments
 
-## Deployments
-
-When you're ready to deploy, first make sure you have created your migrations:
+Create migrations before deploying:
 
 ```bash
 pnpm payload migrate:create
 ```
 
-Then run the following command:
+Then `pnpm run deploy` spins up Wrangler in `production` mode, runs migrations, builds the app, and deploys the bundle.
 
-```bash
-pnpm run deploy
-```
+### Enabling logs
 
-This will spin up Wrangler in `production` mode, run any created migrations, build the app and then deploy the bundle up to Cloudflare.
+Logs are opt-in because they run against your quota. Enable them in one click in the Cloudflare panel ([docs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#enable-workers-logs)).
 
-That's it! You can if you wish move these steps into your CI pipeline as well.
+#### Logger Configuration
 
-## Enabling logs
+This template includes a custom console-based logger compatible with Cloudflare Workers. Payload's default `pino-pretty` logger relies on Node.js APIs not available in Workers and would cause `fs.write is not implemented` errors.
 
-By default logs are not enabled for your API, we've made this decision because it does run against your quota so we've left it opt-in. But you can easily enable logs in one click in the Cloudflare panel, [see docs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/#enable-workers-logs).
+The custom logger in `payload.config.ts` routes logs through `console.*`, outputs JSON for Cloudflare observability, and is only active in production. Control the level via `PAYLOAD_LOG_LEVEL` (e.g. `debug`, `info`, `warn`, `error`).
 
-### Logger Configuration
+#### Diagnostic Channel Errors
 
-This template includes a custom console-based logger compatible with Cloudflare Workers. Payload's default logger uses `pino-pretty`, which relies on Node.js APIs not available in Workers and would cause `fs.write is not implemented` errors.
+"Failed to publish diagnostic channel message" errors typically come from the `undici` HTTP client. The Media collection sets `skipSafeFetch: true` to use native fetch instead. Cloudflare Workers run in an [isolated environment that cannot access private IP ranges](https://developers.cloudflare.com/workers-vpc/examples/route-across-private-services/) by default, which makes `skipSafeFetch` safe here.
 
-The custom logger in `payload.config.ts`:
+### Known issues
 
-- Routes logs through `console.*` methods which Workers handles correctly
-- Outputs JSON-formatted logs for Cloudflare observability
-- Only active in production (development uses the default `pino-pretty` for better DX)
+- **GraphQL** — full support is not currently guaranteed when deployed, pending an [upstream Workers fix](https://github.com/cloudflare/workerd/issues/5175).
+- **Worker size limits** — deploy on the Paid Workers plan due to the 3 MB [size limit](https://developers.cloudflare.com/workers/platform/limits/#worker-size).
 
-You can control the log level via the `PAYLOAD_LOG_LEVEL` environment variable (e.g., `debug`, `info`, `warn`, `error`).
+### Questions
 
-### Diagnostic Channel Errors
-
-If you see "Failed to publish diagnostic channel message" errors in your observability logs, these typically come from the `undici` HTTP client library. The template includes `skipSafeFetch: true` in the Media collection to use native fetch instead of undici for file uploads, which helps reduce these errors.
-
-Cloudflare Workers runs in an [isolated environment that cannot access private IP ranges](https://developers.cloudflare.com/workers-vpc/examples/route-across-private-services/) by default, providing built-in SSRF protection. This makes `skipSafeFetch` safe to use.
-
-## Known issues
-
-### GraphQL
-
-We are currently waiting on some issues with GraphQL to be [fixed upstream in Workers](https://github.com/cloudflare/workerd/issues/5175) so full support for GraphQL is not currently guaranteed when deployed.
-
-### Worker size limits
-
-We currently recommend deploying this template to the Paid Workers plan due to bundle [size limits](https://developers.cloudflare.com/workers/platform/limits/#worker-size) of 3mb. We're actively trying to reduce our bundle footprint over time to better meet this metric.
-
-This also applies to your own code, in the case of importing a lot of libraries you may find yourself limited by the bundle.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+For Payload issues or questions, reach out on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).

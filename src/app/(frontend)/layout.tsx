@@ -1,4 +1,5 @@
 import { Hanken_Grotesk } from 'next/font/google'
+import Script from 'next/script'
 import React from 'react'
 
 import { SITE_URL } from '@/lib/constants'
@@ -24,7 +25,15 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
 
   return (
     <html lang="en" className={hanken.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Cloudflare Web Analytics (cookieless, no PII). Token is a public client-side value. */}
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          strategy="afterInteractive"
+          data-cf-beacon='{"token": "92d9732a3fed4849a8169b66411385c6"}'
+        />
+      </body>
     </html>
   )
 }

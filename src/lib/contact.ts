@@ -1,4 +1,4 @@
-import { BOOKING_URL, CONTACT_EMAIL } from '@/lib/constants'
+import { BOOKING_URL } from '@/lib/constants'
 
 export interface ContactFields {
   name: string
@@ -50,32 +50,29 @@ export function validateContact(data: Record<string, string>): ValidateResult {
   return { ok: true, fields: { name, email, company, timeline, message } }
 }
 
-export function buildBookingRedirect(f: ContactFields): string {
+// Server side. Encode the prefill into the URL *fragment* of the /thanks
+// redirect. A fragment is never sent to the server on the follow-up GET, so the
+// name/email/message stay out of request logs and Cloudflare Web Analytics.
+// The client turns this fragment back into the Cal.com URL (parseThanksFragment).
+export function buildThanksRedirect(f: ContactFields): string {
   const lines: string[] = []
   if (f.company) lines.push(`Company: ${f.company}`)
   if (f.timeline) lines.push(`Timeline: ${f.timeline}`)
   const notes = lines.length ? `${lines.join('\n')}\n\n${f.message}` : f.message
 
   const params = new URLSearchParams({ name: f.name, email: f.email, notes })
-  return `${BOOKING_URL}?${params.toString()}`
+  return `/thanks#${params.toString()}`
 }
 
-export function buildLeadEmail(f: ContactFields): {
-  from: string
-  to: string[]
-  subject: string
-  text: string
-} {
-  const subject = f.company ? `New inquiry: ${f.name} (${f.company})` : `New inquiry: ${f.name}`
-  const text = [
-    `Name: ${f.name}`,
-    `Email: ${f.email}`,
-    `Company: ${f.company || '-'}`,
-    `Timeline: ${f.timeline || '-'}`,
-    '',
-    'Message:',
-    f.message,
-  ].join('\n')
+// Client side. Map the /thanks fragment onto the Cal.com prefill URL. An empty
+// fragment (honeypot redirect or a direct visit) falls back to the plain URL.
+export function parseThanksFragment(hash: string): string {
+  const params = new URLSearchParams(hash.replace(/^#/, ''))
+  const name = params.get('name') ?? ''
+  const email = params.get('email') ?? ''
+  const notes = params.get('notes') ?? ''
+  if (!name && !email && !notes) return BOOKING_URL
 
-  return { from: 'S Cubed Website <leads@scubed.co>', to: [CONTACT_EMAIL], subject, text }
+  const out = new URLSearchParams({ name, email, notes })
+  return `${BOOKING_URL}?${out.toString()}`
 }

@@ -1,7 +1,6 @@
 import { test, expect } from '@playwright/test'
 
 const BASE = 'http://localhost:3000'
-const BOOKING = 'cal.com/sakibsadmanshajib/30min'
 
 test.describe('Smoke', () => {
   test('landing page loads with hero headline', async ({ page }) => {
@@ -56,9 +55,11 @@ test.describe('Smoke', () => {
     await expect(page.getByText('AI under your own keys')).toBeVisible()
   })
 
-  test('contact submit with dummy turnstile redirects to booking', async ({ request }) => {
+  test('contact submit with dummy turnstile redirects to /thanks with prefill fragment', async ({
+    request,
+  }) => {
     // Dev uses Cloudflare's always-pass test secret, so any non-empty token
-    // verifies. maxRedirects:0 captures the 303 without following it offsite.
+    // verifies. maxRedirects:0 captures the 303 without following it.
     const res = await request.post(`${BASE}/api/contact`, {
       form: {
         name: 'QA Smoke',
@@ -72,7 +73,48 @@ test.describe('Smoke', () => {
       maxRedirects: 0,
     })
     expect(res.status()).toBe(303)
-    expect(res.headers()['location']).toContain(BOOKING)
+    const location = res.headers()['location']
+    // Prefill rides in the fragment (client-only), never the server-visible path.
+    expect(location.startsWith('/thanks#')).toBe(true)
+    const params = new URLSearchParams(location.split('#')[1])
+    expect(params.get('name')).toBe('QA Smoke')
+    expect(params.get('email')).toBe('qa@example.com')
+    expect(params.get('notes')).toContain('Automated smoke test submission.')
+  })
+
+  test('contact form on home lands on /thanks and auto-forwards to the cal.com prefill', async ({
+    page,
+  }) => {
+    // Block the Turnstile widget script: dev's dummy secret verifies any token,
+    // so inject one directly instead of waiting on the external widget network.
+    await page.route('https://challenges.cloudflare.com/**', (r) => r.abort())
+    // Intercept the final offsite hop so we assert its target without loading cal.com.
+    await page.route('https://cal.com/**', (r) =>
+      r.fulfill({ contentType: 'text/html', body: '<html><body>cal stub</body></html>' }),
+    )
+
+    await page.goto(BASE)
+    await page.locator('input[name="name"]').fill('QA Browser')
+    await page.locator('input[name="email"]').fill('qa-browser@example.com')
+    await page.locator('input[name="company"]').fill('Example Co')
+    await page.locator('select[name="timeline"]').selectOption('Exploring')
+    await page.locator('textarea[name="message"]').fill('Browser e2e submission.')
+    await page.evaluate(() => {
+      const form = document.querySelector('form[action="/api/contact"]')
+      const input = document.createElement('input')
+      input.type = 'hidden'
+      input.name = 'cf-turnstile-response'
+      input.value = 'dummy-e2e-token'
+      form?.appendChild(input)
+    })
+    await page.locator('form[action="/api/contact"] button[type="submit"]').click()
+
+    // /thanks reads the fragment and window.location.replace()s to the prefill.
+    await page.waitForURL(/cal\.com\/sakibsadmanshajib\/30min/)
+    const url = new URL(page.url())
+    expect(url.searchParams.get('name')).toBe('QA Browser')
+    expect(url.searchParams.get('email')).toBe('qa-browser@example.com')
+    expect(url.searchParams.get('notes')).toContain('Browser e2e submission.')
   })
 
   test('sitemap.xml is served', async ({ request }) => {

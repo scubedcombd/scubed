@@ -1,9 +1,9 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
-import { validateContact, buildBookingRedirect, buildLeadEmail } from '@/lib/contact'
+import { validateContact, buildThanksRedirect, parseThanksFragment } from '@/lib/contact'
 import { POST } from '@/app/api/contact/route'
-import { BOOKING_URL, CONTACT_EMAIL } from '@/lib/constants'
+import { BOOKING_URL } from '@/lib/constants'
 
 const validData: Record<string, string> = {
   name: '  Ada Lovelace  ',
@@ -81,61 +81,61 @@ describe('validateContact', () => {
   })
 })
 
-describe('buildBookingRedirect', () => {
-  it('composes the cal.com url with encoded prefill', () => {
-    const url = buildBookingRedirect({
+describe('buildThanksRedirect', () => {
+  it('encodes the prefill into the /thanks url fragment', () => {
+    const url = buildThanksRedirect({
       name: 'Ada Lovelace',
       email: 'ada@example.com',
       company: 'Analytical Engines',
       timeline: 'ASAP',
       message: 'Automate reports',
     })
-    const parsed = new URL(url)
-    expect(`${parsed.origin}${parsed.pathname}`).toBe(BOOKING_URL)
-    expect(parsed.searchParams.get('name')).toBe('Ada Lovelace')
-    expect(parsed.searchParams.get('email')).toBe('ada@example.com')
-    expect(parsed.searchParams.get('notes')).toBe(
+    expect(url.startsWith('/thanks#')).toBe(true)
+    // No raw newline reaches the Location header; the fragment is url-encoded.
+    expect(url).not.toMatch(/[\r\n]/)
+
+    const params = new URLSearchParams(url.split('#')[1])
+    expect(params.get('name')).toBe('Ada Lovelace')
+    expect(params.get('email')).toBe('ada@example.com')
+    expect(params.get('notes')).toBe(
       'Company: Analytical Engines\nTimeline: ASAP\n\nAutomate reports',
     )
   })
 
   it('omits empty company and timeline from notes', () => {
-    const url = buildBookingRedirect({
+    const url = buildThanksRedirect({
       name: 'Bob',
       email: 'bob@example.com',
       company: '',
       timeline: '',
       message: 'Just a note',
     })
-    expect(new URL(url).searchParams.get('notes')).toBe('Just a note')
+    expect(new URLSearchParams(url.split('#')[1]).get('notes')).toBe('Just a note')
   })
 })
 
-describe('buildLeadEmail', () => {
-  it('builds a resend payload with company in the subject', () => {
-    const email = buildLeadEmail({
-      name: 'Ada',
+describe('parseThanksFragment', () => {
+  it('round-trips buildThanksRedirect onto the cal.com prefill url', () => {
+    const fields = {
+      name: 'Ada Lovelace',
       email: 'ada@example.com',
-      company: 'AE',
+      company: 'Analytical Engines',
       timeline: 'ASAP',
-      message: 'Hi',
-    })
-    expect(email.from).toBe('S Cubed Website <leads@scubed.co>')
-    expect(email.to).toEqual([CONTACT_EMAIL])
-    expect(email.subject).toBe('New inquiry: Ada (AE)')
-    expect(email.text).toContain('ada@example.com')
-    expect(email.text).toContain('Hi')
+      message: 'Automate reports',
+    }
+    const hash = buildThanksRedirect(fields).split('#')[1]
+    const url = new URL(parseThanksFragment(`#${hash}`))
+    expect(`${url.origin}${url.pathname}`).toBe(BOOKING_URL)
+    expect(url.searchParams.get('name')).toBe('Ada Lovelace')
+    expect(url.searchParams.get('email')).toBe('ada@example.com')
+    expect(url.searchParams.get('notes')).toBe(
+      'Company: Analytical Engines\nTimeline: ASAP\n\nAutomate reports',
+    )
   })
 
-  it('omits company from the subject when absent', () => {
-    const email = buildLeadEmail({
-      name: 'Ada',
-      email: 'ada@example.com',
-      company: '',
-      timeline: '',
-      message: 'Hi',
-    })
-    expect(email.subject).toBe('New inquiry: Ada')
+  it('falls back to the plain booking url for an empty fragment', () => {
+    expect(parseThanksFragment('')).toBe(BOOKING_URL)
+    expect(parseThanksFragment('#')).toBe(BOOKING_URL)
   })
 })
 
@@ -148,13 +148,9 @@ describe('POST /api/contact', () => {
       if (u.includes('siteverify')) {
         return new Response(JSON.stringify({ success: true }), { status: 200 })
       }
-      if (u.includes('api.resend.com')) {
-        return new Response(JSON.stringify({ id: 'email_1' }), { status: 200 })
-      }
       return new Response('{}', { status: 200 })
     })
     vi.stubGlobal('fetch', fetchMock)
-    vi.spyOn(console, 'warn').mockImplementation(() => {})
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
@@ -164,14 +160,12 @@ describe('POST /api/contact', () => {
     vi.restoreAllMocks()
   })
 
-  it('honeypot filled → 303 to the plain booking url, sends no email', async () => {
+  it('honeypot filled → 303 to plain /thanks, no prefill fragment', async () => {
     const res = await POST(
       formRequest({ ...validData, website: 'http://spam', 'cf-turnstile-response': 'tok' }),
     )
     expect(res.status).toBe(303)
-    expect(res.headers.get('Location')).toBe(BOOKING_URL)
-    const resendCalls = fetchMock.mock.calls.filter(([u]) => String(u).includes('resend'))
-    expect(resendCalls.length).toBe(0)
+    expect(res.headers.get('Location')).toBe('/thanks')
   })
 
   it('invalid input → 422', async () => {
@@ -198,42 +192,16 @@ describe('POST /api/contact', () => {
     expect(res.status).toBe(403)
   })
 
-  it('valid + turnstile ok + resend ok → 303 to prefilled booking, resend called with key', async () => {
-    vi.stubEnv('RESEND_API_KEY', 'test_resend_key')
+  it('valid + turnstile ok → 303 to /thanks with the prefill fragment', async () => {
     const res = await POST(formRequest({ ...validData, 'cf-turnstile-response': 'tok' }))
     expect(res.status).toBe(303)
-    const expected = buildBookingRedirect({
-      name: 'Ada Lovelace',
-      email: 'ada@example.com',
-      company: 'Analytical Engines',
-      timeline: 'ASAP',
-      message: 'We want to automate reports.',
-    })
-    expect(res.headers.get('Location')).toBe(expected)
-    const resendCall = fetchMock.mock.calls.find(([u]) => String(u).includes('resend'))
-    expect(resendCall).toBeDefined()
-    const init = resendCall![1] as RequestInit
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer test_resend_key')
-  })
+    const location = res.headers.get('Location') ?? ''
+    expect(location.startsWith('/thanks#')).toBe(true)
 
-  it('resend throws → still 303', async () => {
-    vi.stubEnv('RESEND_API_KEY', 'test_resend_key')
-    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
-      const u = String(input)
-      if (u.includes('siteverify')) {
-        return new Response(JSON.stringify({ success: true }), { status: 200 })
-      }
-      throw new Error('network down')
-    })
-    const res = await POST(formRequest({ ...validData, 'cf-turnstile-response': 'tok' }))
-    expect(res.status).toBe(303)
-  })
-
-  it('no RESEND_API_KEY → dry-run warning, still 303', async () => {
-    vi.stubEnv('RESEND_API_KEY', '')
-    const res = await POST(formRequest({ ...validData, 'cf-turnstile-response': 'tok' }))
-    expect(res.status).toBe(303)
-    expect(console.warn).toHaveBeenCalled()
+    const params = new URLSearchParams(location.split('#')[1])
+    expect(params.get('name')).toBe('Ada Lovelace')
+    expect(params.get('email')).toBe('ada@example.com')
+    expect(params.get('notes')).toContain('We want to automate reports.')
   })
 
   it('production with no TURNSTILE_SECRET_KEY fails closed → 403', async () => {

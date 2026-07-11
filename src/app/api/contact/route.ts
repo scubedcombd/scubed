@@ -1,8 +1,6 @@
-import { buildBookingRedirect, buildLeadEmail, validateContact } from '@/lib/contact'
-import { BOOKING_URL } from '@/lib/constants'
+import { buildThanksRedirect, validateContact } from '@/lib/contact'
 
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
-const RESEND_API_URL = 'https://api.resend.com/emails'
 // Cloudflare's documented always-passes test secret; overridden by env in prod.
 const DUMMY_TURNSTILE_SECRET = '1x0000000000000000000000000000000AA'
 
@@ -39,27 +37,6 @@ async function verifyTurnstile(token: string, remoteip: string): Promise<boolean
   }
 }
 
-async function sendLeadEmail(fields: Parameters<typeof buildLeadEmail>[0]): Promise<void> {
-  const email = buildLeadEmail(fields)
-  const key = process.env.RESEND_API_KEY
-  if (!key) {
-    console.warn('[contact] RESEND_API_KEY not set, dry run (lead not emailed)')
-    return
-  }
-  try {
-    const res = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(email),
-    })
-    if (!res.ok) {
-      console.error('[contact] Resend responded', res.status)
-    }
-  } catch (err) {
-    console.error('[contact] Resend request failed:', err)
-  }
-}
-
 const MAX_BODY_BYTES = 32768
 
 export async function POST(request: Request): Promise<Response> {
@@ -73,10 +50,10 @@ export async function POST(request: Request): Promise<Response> {
     if (typeof value === 'string') data[key] = value
   }
 
-  // Honeypot: bots that fill the hidden field get a silent success redirect
-  // (no email, no prefill) so they never learn they were detected.
+  // Honeypot: bots that fill the hidden field get a silent success redirect to
+  // /thanks with no prefill fragment, so they never learn they were detected.
   if ((data.website ?? '').trim() !== '') {
-    return seeOther(BOOKING_URL)
+    return seeOther('/thanks')
   }
 
   const result = validateContact(data)
@@ -90,7 +67,5 @@ export async function POST(request: Request): Promise<Response> {
     return json({ error: 'verification failed' }, 403)
   }
 
-  await sendLeadEmail(result.fields)
-
-  return seeOther(buildBookingRedirect(result.fields))
+  return seeOther(buildThanksRedirect(result.fields))
 }

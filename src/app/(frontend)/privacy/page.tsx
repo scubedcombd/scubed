@@ -16,7 +16,7 @@ const NAV_ITEMS = [
 ]
 const CTA = { label: 'Book a call', href: BOOKING_URL }
 
-const LAST_UPDATED = '10 July 2026'
+const LAST_UPDATED = '11 July 2026'
 
 export const metadata: Metadata = buildMetadata({
   title: 'Privacy Policy | S Cubed Technology',
@@ -71,15 +71,14 @@ export default function PrivacyPage() {
           <section className={styles.section}>
             <h2>What we collect</h2>
             <p>
-              When you submit our contact form, we collect the details you choose to enter: your
-              name, email address, company, project timeline, and message. That submission is sent
-              to us by email through Resend, our email delivery provider, so we can read and reply
-              to it.
+              When you submit our contact form, you enter the details you choose: your name, email
+              address, company, project timeline, and message. We validate that input and pass it
+              straight to Cal.com to prefill your booking. We do not store it on our servers, and we
+              do not email it to ourselves.
             </p>
             <p>
-              When you book a call, scheduling is handled by Cal.com. The information you provide to
-              book (such as your name, email, and chosen time) is processed by Cal.com under its own
-              privacy policy, not ours.
+              Scheduling, and any details you confirm when you book, are handled by Cal.com under
+              its own privacy policy, not ours.
             </p>
             <p>
               We do not ask for sensitive personal information, and we ask that you not include any
@@ -105,7 +104,9 @@ export default function PrivacyPage() {
             <p>
               We measure traffic with Cloudflare Web Analytics. It is cookieless and does not track
               you across sites or build a profile of you. It gives us aggregate counts such as page
-              views and referrers, with no personal identifiers.
+              views and referrers, with no personal identifiers. We also keep the details you type
+              in the form out of the page addresses we record, so nothing you enter appears in
+              analytics.
             </p>
           </section>
 
@@ -114,17 +115,18 @@ export default function PrivacyPage() {
             <p>
               We do not sell your information, and we do not share it for anyone else&rsquo;s
               marketing. The only third parties involved are the service providers named above
-              (Resend for email delivery, Cal.com for scheduling, Cloudflare for hosting and
-              analytics), and only to the extent needed to run this site and reply to you.
+              (Cal.com for scheduling, Cloudflare for hosting and analytics), and only to the extent
+              needed to run this site and book your call.
             </p>
           </section>
 
           <section className={styles.section}>
             <h2>How long we keep it</h2>
             <p>
-              Inquiry emails are kept as ordinary business correspondence for as long as they are
-              useful to the working relationship or as required for our records. You can ask us to
-              delete your correspondence at any time.
+              Because we do not store your form submission, there is nothing on our side to retain
+              from it. Any booking you make is held by Cal.com for as long as its policy provides,
+              and any email you later send us is kept as ordinary business correspondence. You can
+              ask us to delete your correspondence at any time.
             </p>
           </section>
 

@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Free static-assets deployment: uploads ./out with no Worker script, so it
+  // stays under no size limit and costs nothing. Shares the "scubed-website"
+  // name with the paid worker on purpose: activating free mode replaces the
+  // dynamic worker in that slot with these static assets.
+  "name": "scubed-website",
+  "compatibility_date": "2025-08-15",
+  "assets": {
+    "directory": "./out",
+    // Serve out/404.html for any unmatched path.
+    "not_found_handling": "404-page",
+    // Serve hive.html at /hive, and normalise trailing slashes.
+    "html_handling": "auto-trailing-slash"
+  }
+}

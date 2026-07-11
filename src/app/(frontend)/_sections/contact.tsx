@@ -13,8 +13,7 @@ const fieldCss = `
 `
 
 // Falls back to the public production site key; local .env sets the dummy pair.
-const TURNSTILE_SITE_KEY =
-  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAADznFhIibFzx7Pcd'
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAADznFhIibFzx7Pcd'
 
 export function Contact() {
   return (

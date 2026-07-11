@@ -43,21 +43,66 @@ pnpm test:e2e    # playwright e2e (uses system Google Chrome)
 Both suites run against a local miniflare-backed D1. If the schema does not exist
 yet (fresh checkout), build it first with `pnpm payload migrate`.
 
-## Deploy
+## Deployment modes
 
-Deployment is automated: **merge to `main`** and the
-[`deploy` workflow](.github/workflows/deploy.yml) runs the remote D1 migrations,
-builds the Worker, and deploys it to Cloudflare. Every pull request and push to
-`main` runs [CI](.github/workflows/ci.yml): lint, typecheck, integration, e2e, build.
+The site ships in one of two mutually exclusive modes, both driven from GitHub
+Actions. Every pull request and push to `main` runs
+[CI](.github/workflows/ci.yml): lint, typecheck, integration, e2e, build.
 
-> Requires the Cloudflare account to be on **Workers Paid** — the free plan's 3 MB
-> Worker size limit rejects this bundle.
+### Paid worker mode (default, currently disabled)
 
-To deploy manually:
+The full dynamic app (public site plus the Payload `/admin` CMS and `/api/*`
+routes) runs as one Cloudflare Worker. The
+[`deploy` workflow](.github/workflows/deploy.yml) migrates the remote D1, builds
+the Worker with `@opennextjs/cloudflare`, and deploys on merge to `main`.
+
+> Requires the Cloudflare account on **Workers Paid**. The free plan's 3 MB
+> Worker size limit rejects this bundle, so activate this mode only after the
+> account is upgraded.
 
 ```bash
 pnpm run deploy   # migrate remote D1, build, and deploy the Worker
 ```
+
+### Free static mode (dispatch triggered)
+
+Fits entirely on Cloudflare's free tier, in two pieces:
+
+1. **Static public site.** `pnpm build:static` exports the public `(frontend)`
+   pages to `out/` (see `scripts/build-static.mjs` and the `STATIC_EXPORT` branch
+   of `next.config.ts`), and `wrangler.static.jsonc` uploads `out/` as Cloudflare
+   static assets. Static assets are free and carry no Worker size limit.
+2. **Standalone contact Worker.** A static site cannot run the Next
+   `/api/contact` route, so `workers/contact` is a tiny module Worker that reuses
+   the exact validation and redirect helpers from `src/lib/contact.ts` (no
+   duplicated logic) and serves the form on both `scubed.co` and `scubed.com.bd`.
+   It is a few KB, far under the free limit.
+
+The [`deploy-static` workflow](.github/workflows/deploy-static.yml) is committed
+enabled but manual only (no push trigger). Run it from the Actions tab or with
+`gh workflow run deploy-static.yml`:
+
+- **First activation:** set the input `skip_worker` to `false`. This builds and
+  deploys the static assets, deploys the contact Worker, and sets the Worker's
+  `TURNSTILE_SECRET_KEY` secret from the GitHub secret of the same name.
+- **Publishing content afterwards:** run with the default `skip_worker` (`true`).
+  This rebuilds the static export from current D1 content and redeploys only the
+  assets, leaving the contact Worker untouched.
+
+The build reads the production D1 (the committed `remote: true` binding plus a
+`CLOUDFLARE_API_TOKEN`), so the static export always reflects published content.
+
+#### Publishing content in free mode
+
+In free mode the Payload admin is **local only**: the deployed static site has no
+`/admin`. To publish an article or edit content:
+
+1. Edit content in the local admin (`pnpm dev`, then `/admin`), pointed at the
+   same production D1 the deploy build reads.
+2. Trigger the `deploy-static` workflow (default `skip_worker = true`) from the
+   GitHub Actions UI. The mobile web UI works too, so publishing needs no local
+   machine once the content is in D1. The rebuild regenerates the static pages
+   and redeploys them.
 
 ---
 

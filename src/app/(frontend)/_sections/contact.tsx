@@ -12,7 +12,9 @@ const fieldCss = `
 .scu-field:focus{border-color:var(--coral);box-shadow:0 0 0 3px rgba(232,112,58,.18)}
 `
 
-const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA'
+// Falls back to the public production site key; local .env sets the dummy pair.
+const TURNSTILE_SITE_KEY =
+  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '0x4AAAAAADznFhIibFzx7Pcd'
 
 export function Contact() {
   return (

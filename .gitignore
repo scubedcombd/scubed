@@ -15,6 +15,7 @@
 # next.js
 /.next/
 /out/
+/.static-build-stash/
 
 # production
 /build

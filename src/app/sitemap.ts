@@ -3,6 +3,11 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/constants'
 import { getWritings } from '@/lib/content'
 
+// Prerender to a static sitemap.xml (required by output: export). The sitemap
+// is regenerated on every build/deploy, which is when content ships. Next needs
+// a literal here.
+export const dynamic = 'force-static'
+
 // Public pages only. The Payload /admin and /api surfaces are excluded on purpose.
 const STATIC_PATHS = ['/', '/hive', '/insights', '/privacy']
 

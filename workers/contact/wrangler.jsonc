@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "scubed-contact",
+  "main": "index.ts",
+  "compatibility_date": "2025-08-15",
+  // Runs on both production hosts. The form posts to a relative /api/contact, so
+  // the request arrives on whichever domain the visitor used and the 303 redirect
+  // (also relative) keeps them there.
+  "routes": [
+    { "pattern": "scubed.co/api/contact*", "zone_id": "fbe80ca310492206988c6fa6d5eb0622" },
+    { "pattern": "scubed.com.bd/api/contact*", "zone_id": "72df1dcc44c45885f2835303cd64f819" }
+  ]
+}

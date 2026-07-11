@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "comment": "Only wrangler's esbuild uses this, to resolve the @/ alias inside src/lib/contact.ts when bundling. Root tsconfig (whose **/*.ts include already covers this dir) is what `tsc --noEmit` typechecks against.",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["../../src/*"]
+    }
+  }
+}

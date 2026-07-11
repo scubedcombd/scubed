@@ -127,7 +127,8 @@ jobs:
       # The committed wrangler.jsonc points D1 at the remote binding. The CI build
       # must not reach Cloudflare, so use the local binding here only (never committed).
       - name: Use local D1 binding for CI build
-        run: sed -i 's/"remote": true/"remote": false/' wrangler.jsonc
+        run: |
+          sed -i 's/"remote": true/"remote": false/' wrangler.jsonc
       - run: pnpm build
       - name: OpenNext Cloudflare build
         run: npx opennextjs-cloudflare build

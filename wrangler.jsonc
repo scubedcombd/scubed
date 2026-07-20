@@ -3,6 +3,14 @@
   "main": ".open-next/worker.js",
   "name": "scubed-website",
   "minify": true,
+  // Workers Logs: collect invocation + custom logs in the Cloudflare dashboard.
+  // Already enabled on the dashboard; keeping it here makes the Wrangler file the
+  // source of truth so a deploy never resets it.
+  // https://developers.cloudflare.com/workers/observability/logs/workers-logs/
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+  },
   "compatibility_date": "2025-08-15",
   "compatibility_flags": [
     // Enable Node.js API
@@ -36,11 +44,15 @@
       "binding": "R2",
       "bucket_name": "scubed-media",
     },
-    // Create a R2 binding with the binding name "NEXT_INC_CACHE_R2_BUCKET"
-    // {
-    //   "binding": "NEXT_INC_CACHE_R2_BUCKET",
-    //   "bucket_name": "<BUCKET_NAME>",
-    // },
+    // OpenNext incremental cache (ISR/SSG pages + fetch cache) lives in R2.
+    // Reuses the media bucket; OpenNext namespaces cache objects under the
+    // "incremental-cache/" key prefix, so they never collide with Payload media.
+    // ponytail: shared bucket via prefix. Give it a dedicated bucket only if media
+    // listing or R2 lifecycle rules later need to stay clean.
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "scubed-media",
+    },
   ],
 
   // Here's how to configure an additional environment

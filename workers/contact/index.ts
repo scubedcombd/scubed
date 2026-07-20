@@ -10,6 +10,9 @@ import { buildThanksRedirect, validateContact } from '../../src/lib/contact'
 interface Env {
   // Bound via `wrangler secret put TURNSTILE_SECRET_KEY`. Fail closed if absent.
   TURNSTILE_SECRET_KEY?: string
+  // Shared `scubed-media` R2 bucket (see main wrangler.jsonc), submissions land
+  // under the "contact-submissions/" prefix.
+  R2: R2Bucket
 }
 
 const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
@@ -79,6 +82,25 @@ const handler = {
     const passed = await verifyTurnstile(secret, data['cf-turnstile-response'] ?? '', remoteip)
     if (!passed) {
       return json({ error: 'verification failed' }, 403)
+    }
+
+    // Best-effort capture: an R2 write failure must never block the redirect.
+    try {
+      const key = `contact-submissions/${new Date().toISOString()}-${crypto.randomUUID()}.json`
+      const { name, company, email, timeline, message } = result.fields
+      const payload = {
+        name,
+        company,
+        email,
+        timeline,
+        message,
+        submittedAt: new Date().toISOString(),
+      }
+      await env.R2.put(key, JSON.stringify(payload), {
+        httpMetadata: { contentType: 'application/json' },
+      })
+    } catch (error) {
+      console.error('[contact] R2 write failed', error)
     }
 
     return seeOther(buildThanksRedirect(result.fields))

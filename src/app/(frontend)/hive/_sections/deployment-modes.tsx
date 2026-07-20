@@ -111,7 +111,7 @@ export function DeploymentModes() {
                 padding: '14px 28px',
               }}
             >
-              Join the waitlist <span aria-hidden="true">→</span>
+              Book a call <span aria-hidden="true">→</span>
             </a>
           </div>
         </Reveal>

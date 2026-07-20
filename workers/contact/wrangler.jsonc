@@ -9,5 +9,14 @@
   "routes": [
     { "pattern": "scubed.co/api/contact*", "zone_id": "fbe80ca310492206988c6fa6d5eb0622" },
     { "pattern": "scubed.com.bd/api/contact*", "zone_id": "72df1dcc44c45885f2835303cd64f819" }
+  ],
+  // Reuses the main site's media bucket under the "contact-submissions/" key
+  // prefix. ponytail: shared bucket via prefix, dedicated bucket only if
+  // listing/lifecycle rules need to stay clean later.
+  "r2_buckets": [
+    {
+      "binding": "R2",
+      "bucket_name": "scubed-media",
+    },
   ]
 }

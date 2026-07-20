@@ -41,7 +41,7 @@ export function FinalCta() {
               marginInline: 'auto',
             }}
           >
-            Join the Hive waitlist, or talk to us about an Enterprise pilot on one real workflow.
+            Book a call, or talk to us about an Enterprise pilot on one real workflow.
           </p>
         </Reveal>
         <Reveal delay={200}>
@@ -64,7 +64,7 @@ export function FinalCta() {
                 padding: '15px 30px',
               }}
             >
-              Join the waitlist <span aria-hidden="true">→</span>
+              Book a call <span aria-hidden="true">→</span>
             </a>
             <a
               href={ENTERPRISE_HREF}

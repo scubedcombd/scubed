@@ -172,7 +172,7 @@ export default async function InsightsPage() {
                     Explore Hive <span className={styles.arrow}>&rarr;</span>
                   </Link>
                   <a
-                    href="mailto:contact@scubed.co?subject=Hive%20waitlist"
+                    href="https://cal.com/sakibsadmanshajib/hive"
                     className="scu-pill"
                     style={{
                       background: 'transparent',
@@ -180,7 +180,7 @@ export default async function InsightsPage() {
                       border: '1px solid currentColor',
                     }}
                   >
-                    Join the waitlist
+                    Book a call
                   </a>
                 </div>
               </div>

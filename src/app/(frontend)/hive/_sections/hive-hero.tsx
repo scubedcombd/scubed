@@ -169,7 +169,7 @@ export function HiveHero() {
               className="scu-pill"
               style={{ fontSize: 16, padding: '15px 30px' }}
             >
-              Join the waitlist <span aria-hidden="true">→</span>
+              Book a call <span aria-hidden="true">→</span>
             </a>
             <a
               href="#modes"

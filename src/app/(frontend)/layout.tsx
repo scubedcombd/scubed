@@ -33,6 +33,14 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           strategy="afterInteractive"
           data-cf-beacon='{"token": "92d9732a3fed4849a8169b66411385c6"}'
         />
+        {/* Google tag (gtag.js) */}
+        <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-1DC1YH9VDM"
+          strategy="afterInteractive"
+        />
+        <Script id="ga-gtag-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-1DC1YH9VDM');`}
+        </Script>
       </body>
     </html>
   )

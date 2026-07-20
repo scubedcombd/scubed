@@ -32,7 +32,7 @@ export const metadata: Metadata = buildMetadata({
 export default function HivePage() {
   return (
     <>
-      <SiteNav items={NAV_ITEMS} cta={{ label: 'Join the waitlist', href: WAITLIST_HREF }} />
+      <SiteNav items={NAV_ITEMS} cta={{ label: 'Book a call', href: WAITLIST_HREF }} />
 
       <main>
         <HiveHero />

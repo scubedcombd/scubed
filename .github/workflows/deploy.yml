@@ -3,6 +3,9 @@ name: Deploy
 on:
   push:
     branches: [main]
+  # Manual trigger, so a deploy can be run on demand (e.g. re-deploy the current
+  # main without an empty commit) the same way the static workflow allows.
+  workflow_dispatch:
 
 # One deploy at a time; never cancel a deploy already uploading a Worker.
 concurrency:

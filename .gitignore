@@ -53,3 +53,6 @@ node_modules/
 # OpenNext
 .open-next
 .wrangler
+
+# Local agent working memory (not for the shared repo)
+/.wolf/

@@ -1,2 +1,13 @@
+# Cloudflare Workers static-assets cache policy. Overrides the default
+# "public, max-age=0, must-revalidate" that makes the browser revalidate every
+# response on every request (the slow, effectively-uncached page loads).
+# This site changes rarely, so cache pages hard and refresh in the background.
+# Precedence: for a shared header, a later, more-specific rule wins, so the
+# /_next/static/* rule below still pins hashed assets to immutable.
+/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+
+# Content-hashed build output: filename changes when content changes, so cache
+# for a year and never revalidate.
 /_next/static/*
   Cache-Control: public,max-age=31536000,immutable
